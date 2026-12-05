@@ -12,3 +12,5 @@ run/
 tools/
 dist/
 *.zip
+__pycache__/
+.pytest_cache/
