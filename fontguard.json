@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "enabled": true,
+  "chatNotice": true,
+  "promptOnJoin": true,
+  "blockedFormats": [
+    "ttf",
+    "otf",
+    "ttc",
+    "otc"
+  ]
+}

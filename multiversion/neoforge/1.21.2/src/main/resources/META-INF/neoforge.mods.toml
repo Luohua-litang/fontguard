@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "fontguard"
+version = "${version}"
+displayName = "FontGuard"
+authors = "FontGuard contributors"
+description = '''
+Blocks untrusted resource-pack fonts before they reach FreeType.
+Targets the minecraft2shell vulnerability (FreeType TrueType hinting out-of-bounds write).
+'''
+
+[[mixins]]
+config = "fontguard.mixins.json"

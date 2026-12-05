@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "fontguard",
+  "version": "${version}",
+  "name": "FontGuard",
+  "description": "Blocks untrusted resource-pack fonts before they reach FreeType (minecraft2shell mitigation).",
+  "authors": [
+    "FontGuard contributors"
+  ],
+  "license": "MIT",
+  "icon": "assets/fontguard/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.fontguard.fabric.FontGuardFabricCommon"
+    ],
+    "client": [
+      "dev.fontguard.fabric.FontGuardFabric"
+    ]
+  },
+  "mixins": [
+    "fontguard.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}

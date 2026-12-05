@@ -1,0 +1,25 @@
+plugins {
+    id 'java'
+}
+
+// The CLI embeds the shared core sources directly, so the fat jar needs no extra dependency
+// resolution (important for fully offline builds).
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../common/src/main/java']
+        }
+    }
+}
+
+jar {
+    archiveBaseName = 'fontguard-cli'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes(
+                'Main-Class': 'dev.fontguard.cli.Main',
+                'Implementation-Title': 'FontGuard CLI',
+                'Implementation-Version': project.version
+        )
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "dev.fontguard.mc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "TrueTypeGlyphProviderDefinitionMixin",
+    "MinecraftTickMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

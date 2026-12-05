@@ -1,0 +1,93 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+            systemProperty 'fontguard.debug', 'true'
+        }
+        server {
+            server()
+        }
+    }
+
+    mods {
+        fontguard {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../mcshared/src/main/java', '../mcshared/compat/glyph-old/java', '../mcshared/compat/id-location/java', '../common/src/main/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+dependencies {
+    // Mixin annotations are not needed at compile time on NeoForge 1.21.1 (no refmap/AP), but
+    // declaring the dependency keeps IDEs happy. Transitives are intentionally skipped: the old
+    // Mixin POM pins ancient guava/gson versions that are not part of the offline cache.
+    compileOnly('net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7') {
+        transitive = false
+    }
+}
+
+jar {
+    archiveBaseName = 'fontguard-neoforge'
+    manifest {
+        attributes(
+                'Implementation-Title': 'FontGuard (NeoForge)',
+                'Implementation-Version': project.version
+        )
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+// Dumps the Minecraft compile classpath so the offline integration harness can be compiled and run
+// with plain javac/java, without needing a network reachable test framework.
+tasks.register('harnessClasspath') {
+    doLast {
+        def out = new File(project.layout.buildDirectory.get().asFile, 'harness-classpath.txt')
+        out.text = sourceSets.main.compileClasspath.asPath
+    }
+}
+
+// Runs the real guard code against a real Minecraft ResourceManager, without launching a game.
+sourceSets {
+    harness {
+        java {
+            srcDirs = ['src/harness/java']
+        }
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+tasks.register('runHarness', JavaExec) {
+    group = 'verification'
+    description = 'Runs the offline Minecraft ResourceManager integration harness.'
+    classpath = sourceSets.harness.runtimeClasspath
+    mainClass = 'dev.fontguard.harness.GuardHarness'
+    systemProperty 'file.encoding', 'UTF-8'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('runHarness')
+}

@@ -1,0 +1,63 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+neoForge {
+    version = '21.11.48'
+    mods {
+        fontguard {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = [
+                    'src/main/java',
+                    '../../../mcshared/src/main/java',
+                    '../../../mcshared/compat/glyph-new/java',
+                    '../../../mcshared/compat/id-identifier/java',
+                    '../../../common/src/main/java'
+            ]
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+dependencies {
+    compileOnly('net.fabricmc:sponge-mixin:0.15.2+mixin.0.8.7') {
+        transitive = false
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    archiveBaseName = 'fontguard-neoforge-1.21.11'
+    manifest {
+        attributes(
+                'Implementation-Title': 'FontGuard (NeoForge 1.21.11)',
+                'Implementation-Version': project.version
+        )
+    }
+}

@@ -1,0 +1,14 @@
+plugins {
+    id 'java-library'
+}
+
+tasks.register('selfTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the dependency-free FontGuard self test (works fully offline).'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.fontguard.core.SelfTest'
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('selfTest')
+}

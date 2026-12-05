@@ -1,0 +1,63 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+version = '1.0.0'
+group = 'dev.fontguard'
+
+base {
+    archivesName = 'fontguard-fabric-1.21.1'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:1.21.1"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:0.16.10"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = [
+                    'src/main/java',
+                    '../../../mcshared/src/main/java',
+                    '../../../mcshared/compat/glyph-old/java',
+                    '../../../mcshared/compat/id-location/java',
+                    '../../../common/src/main/java'
+            ]
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+loom {
+    mixin {
+        defaultRefmapName = 'fontguard.refmap.json'
+        // Loom 1.13 no longer generates the refmap by default; without it the mixin would target
+        // named members at runtime and fail to apply in production.
+        useLegacyMixinAp = true
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}

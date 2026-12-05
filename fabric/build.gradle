@@ -1,0 +1,58 @@
+plugins {
+    id 'fabric-loom' version "${fabric_loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = 'fontguard-fabric'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.fabric_loader_version}"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../mcshared/src/main/java', '../mcshared/compat/glyph-old/java', '../mcshared/compat/id-location/java', '../common/src/main/java']
+        }
+    }
+}
+
+loom {
+    mixin {
+        defaultRefmapName = 'fontguard.refmap.json'
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    from('../LICENSE') {
+        rename { 'LICENSE-fontguard' }
+    }
+}
